@@ -90,15 +90,17 @@ class StudyPlanViewModel(
                 isNextRecommended = lesson.id == nextLessonId
             )
         }
-        val exerciseItems = skill.exercises.map { ex ->
-            StudySelectableItem(
-                id = ex.id,
-                title = ex.title,
-                type = StudyItemType.Exercise,
-                durationMinutes = ex.durationMinutes,
-                isNextRecommended = false
-            )
-        }
+        val exerciseItems = skill.exercises
+            .filter { ex -> ex.requiredLessonIds.all { it in completedLessons } }
+            .map { ex ->
+                StudySelectableItem(
+                    id = ex.id,
+                    title = ex.title,
+                    type = StudyItemType.Exercise,
+                    durationMinutes = ex.durationMinutes,
+                    isNextRecommended = false
+                )
+            }
         return lessonItems + exerciseItems
     }
 
